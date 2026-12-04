@@ -1,7 +1,12 @@
-darts
+sktime
+statsmodels
+scikit-learn
+scipy
 pandas
 numpy
 matplotlib
-statsforecast
-prophet==1.2.1
+neuralforecast
+prophet==1.5.0
 cmdstanpy==1.2.5
+ipykernel
+ipywidgets

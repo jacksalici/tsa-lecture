@@ -1,2 +1,9 @@
 __pycache__
 .DS_Store
+.ipynb_checkpoints
+.venv/
+.env
+darts_logs/
+lightning_logs/
+CLAUDE.md
+.claude/

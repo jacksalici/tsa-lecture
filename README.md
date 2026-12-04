@@ -2,13 +2,24 @@
 
 > The repository contains some slides and materials related to **time series analysis**
 
-The code in this repository is mainly based on the [`darts`](https://unit8co.github.io/darts/) library, a Python library for easy manipulation and forecasting of time series.
+The code in this repository is mainly based on the [`sktime`](https://www.sktime.net/) library, a Python library with a unified, `scikit-learn`-like interface for time series forecasting, transformation and detection.
 
-[![Darts Logo](https://unit8co.github.io/darts/_images/darts-logo-light.png)](https://unit8co.github.io/darts/index.html)
+The list of the methods implemented in `sktime` can be found in the [official documentation](https://www.sktime.net/en/stable/api_reference/forecasting.html) for forecasting and [here](https://www.sktime.net/en/stable/api_reference/detection.html) for anomaly detection.
 
-The list of the method implemented in the `darts` library can be found in the [official documentation](hhttps://unit8co.github.io/darts/#forecasting-models) for forecasting and [here](https://unit8co.github.io/darts/generated_api/darts.ad.html) for anomaly detection.
+To better understand multivariate time series and exogenous variables (covariates) in `sktime`, please refer to [this tutorial](https://www.sktime.net/en/stable/examples/01_forecasting.html) in the documentation or to the examples provided in the `examples/` folder of this repository.
 
-To better understand the idea of multivariate time series in Darts and covariates, please refer to [this example](https://unit8co.github.io/darts/examples/01-multi-time-series-and-covariates.html) in the documentation or to the examples provided in the `examples/` folder of this repository.
+## Setup
+
+The environment is managed with [`uv`](https://docs.astral.sh/uv/). The Python version is pinned in `.python-version` (3.12).
+
+```bash
+uv venv                               # create .venv with Python 3.12
+uv pip install -r requirements.txt    # install the dependencies
+```
+
+Then run the examples with `uv run --no-project python examples/<script>.py`, or open the notebooks with the `.venv` kernel (e.g. selecting `.venv/bin/python` in VS Code).
+
+On Colab no setup is needed: the first cell of each notebook installs the dependencies.
 
 ## Main Handbook Contents
 
@@ -24,8 +35,8 @@ The [`handbook.ipynb`](/handbook.ipynb) notebook contains several example of tim
 
 ## More Advanced Examples
 
-- [`examples/forecast_gridsearch.py`](/examples/forecast_gridsearch.py): Example of performing grid-search hyperparameter tuning for forecasting models using the `darts` library. More about hyperparameter tuning can be found in the [official documentation](https://unit8co.github.io/darts/examples/17-hyperparameter-optimization.html).
-- [`examples/anomaly_score.py`](/examples/anomaly_score.py): Example of computing anomaly scores using the error between actual and forecasted values from a forecasting model. More about anomaly detection can be found in the [official documentation](https://unit8co.github.io/darts/examples/22-anomaly-detection-examples.html).
+- [`examples/forecast_gridsearch.py`](/examples/forecast_gridsearch.py): Example of performing grid-search hyperparameter tuning for forecasting models using the `sktime` library. More about hyperparameter tuning can be found in the [official documentation](https://www.sktime.net/en/stable/api_reference/auto_generated/sktime.forecasting.model_selection.ForecastingGridSearchCV.html).
+- [`examples/anomaly_score.py`](/examples/anomaly_score.py): Example of computing anomaly scores using the error between actual and forecasted values from a forecasting model. More about anomaly detection can be found in the [official documentation](https://www.sktime.net/en/stable/api_reference/detection.html).
 - [`examples/forecast_multivariate_synthetic.py`](/examples/forecast_multivariate_synthetic.py): Multivariate time series forecasting example using a synthetic dataset with historical backtesting.
 - [`examples/forecast_multivariate_etth.py`](/examples/forecast_multivariate_etth.py): Multivariate time series forecasting example using the ETTh1 dataset (Electricity Transformer Temperature) with historical backtesting.
 
