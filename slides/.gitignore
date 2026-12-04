@@ -1,0 +1,12 @@
+# LaTeX build output (the PDF is built from source, not versioned)
+*.pdf
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.listing

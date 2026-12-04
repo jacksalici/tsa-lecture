@@ -1,0 +1,473 @@
+% Time Series Analysis: an IoT-oriented overview. Build: latexmk (LuaLaTeX via .latexmkrc).
+\makeatletter\def\input@path{{pulito/}}\makeatother  % theme from the git submodule, any build tool
+\documentclass[aspectratio=169, 11pt, t]{beamer}
+\usetheme{pulito}
+\usetikzlibrary{arrows.meta}
+\graphicspath{{img/}}
+% sktime names highlighted in code: methods in red, objects in blue
+\lstset{emph={[1]fit,predict,predict_interval,update,evaluate,ForecastingGridSearchCV,mape,mean_absolute_percentage_error},
+        emph={[2]model,forecaster}}
+
+\title{Time Series Analysis:}
+\subtitle{an IoT-oriented overview}
+\institute{Part of the \textbf{Internet of Things} Course\\\textit{Computer Engineering \& AI Engineering Master's Degrees}}
+\author[Giacomo Salici]{Giacomo Salici\texorpdfstring{\\\footnotesize\textit{giacomo.salici@unimore.it}}{}}
+\titlegraphic{\includegraphics[height=12mm]{logo-unimore}}
+
+\begin{document}
+
+\begin{frame}[plain]\titlepage\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{itemize}
+    \item Introduction on Time Series Analysis for IoT
+    \item Time Series Forecasting
+    \item Anomaly Detection on Time Series
+    \item The \texttt{sktime} Library
+  \end{itemize}
+\end{frame}
+
+% ===== Introduction =====
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.58\textwidth}
+      \coltitle{Why?}{}
+      {\fontsize{13}{16}\selectfont\light Because\\in each \textbf{real-world}\\scenario you can\\think of, we have\\\textbf{time series.}\par}
+    \column{.36\textwidth}\placeholder{52mm}{78mm}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.58\textwidth}
+      \coltitle{Why in IoT?}{}
+      IoT systems:
+      \begin{itemize}
+        \item Continuous sensor streams
+        \item High volume, velocity, variety
+        \item Unique challenges due to real-time and embedded systems
+      \end{itemize}
+    \column{.36\textwidth}\placeholder{52mm}{78mm}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[c]
+  \centering\card[width=.31\linewidth]{iot-weather}\hfill\card[width=.31\linewidth]{iot-factory}\hfill\card[width=.31\linewidth]{iot-hospital}
+\end{frame}
+
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.58\textwidth}
+      \coltitle{Why in IoT?}{}
+      Common IoT systems:
+      \begin{itemize}
+        \item Environmental sensors
+        \item Smart meters
+        \item Wearables
+        \item Industrial machines
+      \end{itemize}
+    \column{.36\textwidth}\card[height=78mm]{iot-weather}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.58\textwidth}
+      \coltitle{Why in IoT?}{Industrial Examples}
+      Predictive Maintenance:
+      \begin{itemize}
+        \item Detect equipment degradation
+        \item Plan maintenance early
+      \end{itemize}
+      Sensor Fault Detection:
+      \begin{itemize}
+        \item Identify drift or failure
+        \item Real-time alerts
+      \end{itemize}
+    \column{.36\textwidth}\card[height=78mm]{iot-factory}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.58\textwidth}
+      \coltitle{Challenges}{}
+      \begin{itemize}
+        \item Heterogeneous data
+          \begin{itemize}\item from industry to healthcare\end{itemize}
+        \item Missing / noisy values
+        \item Real-time detection
+      \end{itemize}
+    \column{.36\textwidth}\card[height=78mm]{iot-hospital}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{What is a time series?}
+  A time series is a \textbf{sequence} of points sampled with a certain frequency and indexed in \textbf{time order}.
+  \vfill
+  \begin{graybox}[width=.85\linewidth, height=25mm]
+    \Large$y = \{y_1, y_2, \dots, y_t, \dots, y_T\}, \qquad y_t \in \mathbb{R}^N$
+  \end{graybox}
+  \vfill
+\end{frame}
+
+\begin{frame}{What is a time series?}
+  We call it \textbf{univariate} if $N = 1$, \textbf{multivariate} if $N > 1$.
+  \vfill
+  \begin{graybox}[width=.85\linewidth, height=25mm]
+    \Large$y_t = [\,y_{1,t},\, y_{2,t},\, \dots,\, y_{N,t}\,]^\top \in \mathbb{R}^N$
+  \end{graybox}
+  \vfill
+\end{frame}
+
+% overlays rebuild the original slide sequence: raw -> trend -> seasonality -> residuals -> spectrum
+\begin{frame}{What is a time series?}
+  An example about \emo{beer mug} production in \emo{flag: Australia}.
+  \only<2>{With a \textbf{trend}.}%
+  \only<3>{With a \textbf{trend} and some \textbf{seasonality}.}%
+  \only<4>{With a \textbf{trend}, some \textbf{seasonality} and \textbf{residuals}.}%
+  \only<5>{In the frequency domain.}
+  \par\vspace{2mm}\centering
+  \includegraphics<1>[width=.95\linewidth]{beer}%
+  \includegraphics<2>[width=.95\linewidth]{beer-trend}%
+  \includegraphics<3>[width=.95\linewidth]{beer-seasonality}%
+  \includegraphics<4>[width=.95\linewidth]{beer-residuals}%
+  \includegraphics<5>[width=.95\linewidth]{beer-fft}
+\end{frame}
+
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.4\textwidth}
+      \coltitle{What can we do\\with time series?}{}
+      4 main tasks:
+      \begin{itemize}
+        \item classification
+        \item imputation
+        \item forecasting*
+        \item anomaly detection*
+      \end{itemize}
+      \vspace{6mm}{\scriptsize *our focus for today}
+    \column{.55\textwidth}\card[width=\linewidth]{beer-iot}
+  \end{columns}
+\end{frame}
+
+% ===== Part 1: forecasting =====
+\partframe{Part 1}{TS Forecasting}{beer-iot}
+
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.35\textwidth}
+      \coltitle{TS forecasting}{}
+      Basic idea:
+      \begin{itemize}
+        \item analyze the past
+        \item predict the future
+      \end{itemize}
+      \vspace{8mm}Let's do some tests.
+    \column{.62\textwidth}\includegraphics[width=\linewidth]{beer-past-future}
+  \end{columns}
+\end{frame}
+
+% complexity trade-off; every arrow points towards "more" as complexity grows
+\begin{frame}{TS forecasting}
+  \vspace{6mm}
+  \begin{tikzpicture}[x=1mm, y=1mm, >={Stealth[length=3mm]},
+      ax/.style={draw=pulito-faint, line width=1.2pt, ->}, lab/.style={text=pulito-faint, font=\large\bfseries}]
+    \draw[ax] (0,0) -- (100,0);
+    \node[lab, above right] at (0,0) {Complexity by method};
+    \foreach \x/\c/\t in {0/pulito-violet/Naives, 28/pulito-red/Stats-based, 60/pulito-green/ML, 80/pulito-orange/DL}
+      \node[below right, text=\c, font=\bfseries] at (\x,0) {\t};
+    \draw<2>[ax] (0,-15) -- (100,-15);
+    \node<2>[lab, below left] at (100,-15) {Data required};
+    \draw<2>[ax] (0,-25) -- (100,-25);
+    \node<2>[lab, below right] at (0,-25) {Performance (best case)};
+    \draw<2>[ax] (0,-35) -- (100,-35);
+    \node<2>[lab, below right] at (0,-35) {Compute power needed};
+  \end{tikzpicture}
+  \vfill It's a trade-off \emo{handshake}\vspace{6mm}
+\end{frame}
+
+\begin{frame}{TS forecasting:}{\color{pulito-violet}Naive Methods}
+  \begin{itemize}
+    \item Mean / Last Value
+    \item Naive Shift
+  \end{itemize}
+  \vfill Not very useful \emo{1fae0}\vspace{12mm}
+\end{frame}
+
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.5\textwidth}
+      \coltitle{TS forecasting:}{\color{pulito-violet}Naive Methods}
+      \begin{itemize}
+        \item Moving Average
+        \item Exponential Smoothing
+      \end{itemize}
+      \vspace{14mm}Very simple but sometimes\\very effective!
+    \column{.45\textwidth}
+      \begin{graybox}[height=80mm]\footnotesize
+        \textbf{Exponential smoothing} \emo{pushpin}\\\textit{also called Exponential Moving Average}\par\medskip
+        Weighted average of past observations with exponentially decreasing weights\par\bigskip
+        {\Large$\hat y_{t+1} = \alpha y_t + (1-\alpha)\,\hat y_t$}\par\medskip
+        $0 < \alpha \le 1$
+      \end{graybox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{TS forecasting:}{\color{pulito-violet}Naive Methods}
+  \centering\includegraphics[width=\linewidth]{beer-expsmoothing}
+\end{frame}
+
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.5\textwidth}
+      \coltitle{TS forecasting:}{\color{pulito-red}Statistical Based Methods}
+      \begin{itemize}
+        \item ARMA
+        \item ARIMA
+        \item SARIMA
+        \item VARIMA
+      \end{itemize}
+    \column{.45\textwidth}
+      \begin{graybox}[height=80mm]\footnotesize
+        \textbf{ARIMA} \emo{pushpin}\\
+        \textit{\textbf{A}uto\textbf{R}egressive \textbf{I}ntegrated\\\textbf{M}oving \textbf{A}verage}\par\bigskip
+        Statistical model that combines autoregression, differencing, and moving averages to model temporal dependencies.
+      \end{graybox}
+  \end{columns}
+\end{frame}
+
+% coloured underlines map each ARIMA term to its order parameter
+\begin{frame}[c]
+  \begin{graybox}[width=.9\linewidth, height=78mm]\footnotesize
+    \emo{microscope} \textbf{ARIMA}\par\medskip
+    {\color{pulito-violet}$p$} = order of the autoregressive part (to use past steps)\\
+    {\color{pulito-orange}$d$} = degree of first differencing involved (to remove trends)\\
+    {\color{pulito-green}$q$} = order of the moving average part (models errors)\\
+    $B$ = lag operator, $B y_t = y_{t-1}$\par\bigskip
+    \normalsize$\color{pulito-violet}\underline{\color{pulito-ink}(1-\phi_1 B-\cdots-\phi_p B^p)}\;
+      \color{pulito-orange}\underline{\color{pulito-ink}(1-B)^d y_t}\;\color{pulito-ink}=\;
+      \color{pulito-green}\underline{\color{pulito-ink}c + (1+\theta_1 B+\cdots+\theta_q B^q)\,\varepsilon_t}$\par\bigskip\footnotesize
+    \textit{We will not enter in the math rabbit hole \emo{rabbit face}}\\
+    \textit{But for those interested: \href{https://otexts.com/fpp3/arima.html}{\underline{FPP book -- Chap.~9}}}
+  \end{graybox}
+\end{frame}
+
+\begin{frame}{TS forecasting:}{\color{pulito-red}Statistical Based Methods}
+  \begin{itemize}
+    \item Prophet by Meta
+      \begin{itemize}
+        \item Designed to handle seasonality, holidays, and trend changes effectively.
+        \item Combines decomposition and non-linearity
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{TS forecasting:}{\color{pulito-green}ML based methods}
+  Especially useful with multivariate TS
+  \begin{itemize}
+    \item Regression
+      \begin{itemize}\small\item SVR\item Random Forest\end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{TS forecasting:}{\color{pulito-yellow}DL based methods}
+  Often tailored on the specific dataset\par\smallskip
+  Generally require more data and more compute power
+  \begin{itemize}
+    \item RNN/LSTM
+    \item Transformers
+  \end{itemize}
+\end{frame}
+
+% ===== Part 2: anomaly detection =====
+\partframe{Part 2}{TS Anomaly\texorpdfstring{\\}{ }Detection}{anomaly}
+
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.5\textwidth}
+      \coltitle{TS anomaly detection}{\color{pulito-violet}Naive Methods}
+      \begin{itemize}
+        \item Threshold-based
+        \item Z-score / Deviation
+        \item Rolling window check
+      \end{itemize}
+    \column{.45\textwidth}
+      \begin{graybox}[height=80mm]\footnotesize
+        \textbf{Z-score} \emo{pushpin}\par\medskip
+        {\Large$Z = \dfrac{x-\mu}{\sigma}$}\par\medskip
+        anomaly if $|Z| > k$, e.g.\ $k = 3$
+      \end{graybox}
+  \end{columns}
+\end{frame}
+
+% forecast-based detection: the scorer sees the error between input and prediction
+\begin{frame}{TS anomaly detection}{A less basic idea}
+  \centering\vspace{2mm}
+  \begin{tikzpicture}[x=1mm, y=1mm, >=Stealth, every path/.style={draw=black!60, thick},
+      box/.style={rounded corners=2mm, minimum width=27mm, align=center, font=\footnotesize, draw=none}]
+    \node[box, fill=pulito-lilac, minimum height=42mm] (in) at (0,0) {Input};
+    \node[box, fill=pulito-azure, minimum height=16mm] (fm) at (37,13) {Forecasting Model};
+    \node[box, fill=pulito-lilac, minimum height=8mm]  (mp) at (37,-3) {Model Prediction};
+    \node[circle, draw, minimum size=9mm] (x) at (37,-16) {};
+    \draw (x.45) -- (x.225) (x.135) -- (x.315);
+    \node[box, fill=pulito-rose, minimum height=24mm] (an) at (74,10) {Anomalies};
+    \node[box, fill=pulito-azure, minimum height=12mm] (sc) at (74,-16) {Scorer};
+    \draw[->] (in.east |- fm) -- (fm);
+    \draw[->] (fm) -- (mp);
+    \draw[->] (mp) -- (x);
+    \draw[->] (in.east |- x) -- (x);
+    \draw[->] (x) -- (sc);
+    \draw[->] (sc) -- (an);
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{TS anomaly detection}{A less basic idea (main problem)}
+  \vspace{6mm}
+  Problem: (often) we don't have labels* about anomalies,\\not even in the training set!
+  \begin{itemize}
+    \item We can estimate the outliers
+    \item We can use unsupervised learning
+    \item Anomalies depend on our environment
+  \end{itemize}
+  \vfill{\scriptsize *a label is an information about the status (anomaly / normal) of the current time step}\vspace{4mm}
+\end{frame}
+
+\begin{frame}{TS anomaly detection}{A less basic idea (warnings)}
+  \vspace{6mm}
+  \begin{itemize}
+    \item Anomalies are rare!
+    \item Training set must be ``normal'' (= without anomalies)
+    \item \emo{warning} Be aware of data drift
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{TS anomaly detection}{\color{pulito-red}Statistical Based Methods}
+  \begin{itemize}
+    \item ARIMA residuals
+    \item STL decomposition
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{TS anomaly detection}{\color{pulito-red}Statistical Based Methods}
+  \centering\includegraphics[height=62mm]{anomaly-arima}
+\end{frame}
+
+\begin{frame}{TS anomaly detection}{\color{pulito-green}ML/DL methods}
+  \begin{itemize}
+    \item Isolation Forest / One-Class SVM
+    \item Autoencoders
+  \end{itemize}
+  \vspace{8mm}\dots\ and much more \emo{grimacing face}
+\end{frame}
+
+% ===== Part 3: coding with sktime =====
+\partframe{Part 3}{A coding\texorpdfstring{\\}{ }overview}{computer}
+
+\begin{frame}{Many Libraries\dots}
+  \begin{columns}[t]
+    \column{.58\textwidth}
+      Several libraries available for Python:
+      \begin{itemize}
+        \item Similar structure
+        \item Similar dependencies
+          \begin{itemize}\item Matplotlib\item NumPy\item Pandas\item scikit-learn\end{itemize}
+        \item Perfect for quick tests
+          \begin{itemize}\item Not suitable for designing new SOTA models\end{itemize}
+        \item Wrappers of famous methods
+      \end{itemize}
+    \column{.35\textwidth}\centering
+      \includegraphics[width=.8\linewidth]{logo-sktime}\par\bigskip
+      \includegraphics[width=.75\linewidth]{logo-darts}\par\bigskip
+      \colorbox{black}{\includegraphics[width=.65\linewidth]{logo-nixtla}}\par\bigskip
+      \includegraphics[width=.65\linewidth]{logo-prophet}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{\dots similar code}
+  \small The core idea is the same for all the libraries.\par\smallskip
+  Methods API borrowed from scikit-learn.\par\vspace{8mm}
+\begin{code}
+model.fit(train_data)
+pred = model.predict(len(test_data))
+error = mape(test_data, pred)
+\end{code}
+\end{frame}
+
+\begin{frame}{Hands-on moment!}
+  Today's examples use \textbf{\texttt{sktime}}: a unified, scikit-learn-like interface
+  for machine learning with time series (forecasting, classification, detection, \dots).\par\medskip
+  For those interested:\par\medskip
+  \emo{backhand index pointing right} \href{https://www.sktime.net}{\underline{\textit{sktime.net}}}\\
+  \emo{backhand index pointing right} \href{https://github.com/jacksalici/tsa-lectures}{\underline{\textit{github.com/jacksalici/tsa-lectures}}}
+  \cornerlogo{logo-sktime}
+\end{frame}
+
+\begin{frame}[fragile]{Hands-on moment!}
+  In \texttt{sktime}, every forecaster shares the same interface.\par\medskip
+\begin{code}[basicstyle=\ttfamily\footnotesize\color{pulito-code}]
+forecaster.fit(y_train, fh=fh)       # train the model on a target series
+forecaster.predict(fh)               # forecast future values
+forecaster.predict_interval(fh)      # prediction intervals (if supported)
+forecaster.update(y_new)             # ingest new observations
+ForecastingGridSearchCV(forecaster, cv, param_grid)  # hyperparameter tuning
+evaluate(forecaster, cv, y)          # backtest over temporal splits
+\end{code}
+  \cornerlogo{logo-sktime}
+\end{frame}
+
+% snippet verified with sktime 1.3.0 (MAPE = 0.132)
+\begin{frame}[fragile]{Hands-on moment!}
+  A complete forecast in a few lines: seasonal naive on the airline dataset.\par\medskip
+\begin{code}[basicstyle=\ttfamily\scriptsize\color{pulito-code}]
+from sktime.datasets import load_airline
+from sktime.forecasting.naive import NaiveForecaster
+from sktime.performance_metrics.forecasting import mean_absolute_percentage_error
+from sktime.split import temporal_train_test_split
+
+y = load_airline()                                    # monthly passengers, 1949-1960
+y_train, y_test = temporal_train_test_split(y, test_size=36)
+forecaster = NaiveForecaster(strategy="last", sp=12)  # repeat last season
+forecaster.fit(y_train)
+y_pred = forecaster.predict(fh=list(range(1, 37)))    # 36 months ahead
+mean_absolute_percentage_error(y_test, y_pred)        # 0.132
+\end{code}
+  \cornerlogo{logo-sktime}
+\end{frame}
+
+\begin{frame}{Hands-on moment!}
+  \small In \texttt{sktime}, we have several models ready to use:
+  \begin{itemize}
+    \item \textbf{Baseline models:} \texttt{NaiveForecaster} (last, mean, drift, seasonal)
+    \item \textbf{Statistical models:} ARIMA/AutoARIMA, Exponential Smoothing, Theta, TBATS, Prophet, VAR, etc\dots
+    \item \textbf{Reduction:} any scikit-learn regressor (RandomForest, LightGBM, Linear Regression) via \texttt{make\_reduction}
+    \item \textbf{Deep learning} (adapters): LSTM, N-BEATS, TFT, LTSF Transformers\dots
+    \item \textbf{Foundation models:} Chronos, MOIRAI, TimesFM, TinyTimeMixer
+    \item Pipelines, Ensembles, Conformal intervals, Anomaly / change-point detection, etc.
+  \end{itemize}
+  \emo{backhand index pointing right} Read more \href{https://www.sktime.net/en/stable/api_reference/forecasting.html}{\underline{here}}.
+  \cornerlogo{logo-sktime}
+\end{frame}
+
+% ===== Closing =====
+\begin{frame}{Do you want more \emo{beer mug} analysis?}
+  \textit{Not only beer production datasets ofc\dots}\par\medskip
+  Active research topics in the scientific community:
+  \begin{itemize}
+    \item Time Series foundation models
+    \item Federated Learning
+    \item Tiny ML
+  \end{itemize}
+  \cornerlogo[18mm]{logo-aimagelab}
+\end{frame}
+
+\begin{frame}[plain]
+  \vspace*{22mm}\hspace*{5mm}{\fontsize{28}{33}\selectfont\xlight Thank you for\\[1mm]\hspace*{5mm}your attention!\par}
+  \vfill\hspace*{5mm}\begin{minipage}[b]{.5\linewidth}
+    \textbf{Feel free to reach me!} \emo{waving hand}\\\footnotesize\textit{giacomo.salici@unimore.it}
+  \end{minipage}\hfill\includegraphics[height=12mm]{logo-unimore}\hspace*{7mm}\par\vspace*{3mm}
+  % Twemoji licence (CC BY 4.0) requires attribution
+  \hspace*{5mm}{\tiny\color{pulito-code}Emoji: Twemoji by Twitter, Inc and other contributors, CC BY 4.0.}\par\vspace*{2mm}
+\end{frame}
+
+\end{document}

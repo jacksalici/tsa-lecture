@@ -31,7 +31,16 @@ The [`handbook.ipynb`](/handbook.ipynb) notebook contains several example of tim
 
 ## Slides
 
-The [slides used in the lecture of November 20th, 2025](/slides/tsa4iot.pdf) for the course of "Internet of Things" can be found in the `slides/` folder. 
+The slides for the course of "Internet of Things" are in the `slides/` folder as Beamer source ([`slides/tsa4iot.tex`](/slides/tsa4iot.tex)), using the [Pulito](https://github.com/jacksalici/PulitoBeamerTheme) Beamer theme, pinned as a git submodule in `slides/pulito`. The coding part of the slides is based on [`sktime`](https://www.sktime.net).
+
+Clone with the submodule (or run `git submodule update --init` in an existing clone), then build the PDF with LuaLaTeX (needs the `beamer`, `tcolorbox`, `inter`, `inconsolata` and `twemojis` packages):
+
+```bash
+git clone --recurse-submodules https://github.com/jacksalici/tsa-lectures.git
+cd tsa-lectures/slides && latexmk tsa4iot.tex
+```
+
+Update the theme with `git submodule update --remote slides/pulito`.
 
 ## Miscellaneous 
 

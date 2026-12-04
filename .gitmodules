@@ -1,0 +1,3 @@
+[submodule "slides/pulito"]
+	path = slides/pulito
+	url = https://github.com/jacksalici/PulitoBeamerTheme
