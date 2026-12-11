@@ -3,6 +3,7 @@ statsmodels
 scikit-learn
 scipy
 pandas
+openpyxl
 numpy
 matplotlib
 neuralforecast
