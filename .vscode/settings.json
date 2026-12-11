@@ -1,0 +1,5 @@
+{
+  // Pulito needs LuaLaTeX: the default "latexmk" recipe passes -pdf (pdfLaTeX) and
+  // overrides .latexmkrc, so run plain latexmk and let each .latexmkrc pick the engine.
+  "latex-workshop.latex.recipe.default": "latexmk (latexmkrc)"
+}

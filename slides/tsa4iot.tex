@@ -12,11 +12,33 @@
 \subtitle{an IoT-oriented overview}
 \institute{Part of the \textbf{Internet of Things} Course\\\textit{Computer Engineering \& AI Engineering Master's Degrees}}
 \author[Giacomo Salici]{Giacomo Salici\texorpdfstring{\\\footnotesize\textit{giacomo.salici@unimore.it}}{}}
-\titlegraphic{\includegraphics[height=12mm]{logo-unimore}}
 
 \begin{document}
 
-\begin{frame}[plain]\titlepage\end{frame}
+\begin{frame}[plain]\titlepage\cornerlogo[18mm]{logo_aimagelab_w_unimore}\end{frame}
+
+% about me: tilted photo for a casual touch
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.56\textwidth}
+      \coltitle{Who am I?}{PhD @ AImageLab, UniMORE}
+      Two main topics:
+      \begin{itemize}
+        \item \textbf{Modular Deep Learning}
+        \item \textbf{AIoT}
+          \begin{itemize}
+            \item Embodied AI \& HRI
+            \item Anomaly detection
+          \end{itemize}
+      \end{itemize}
+      \vspace{3mm}{\small\textbf{Things I work with:}\\
+      LLMs, LTSM, neural nets in general; \\ microcontrollers,
+      smart glasses, robots, motors; \\
+      industries and partners\par}
+    \column{.4\textwidth}\centering
+      \rotatebox{-6}{\card[height=44mm]{me}}
+  \end{columns}
+\end{frame}
 
 \begin{frame}{Agenda}
   \begin{itemize}
@@ -184,7 +206,7 @@
     \draw<2>[ax] (0,-35) -- (100,-35);
     \node<2>[lab, below right] at (0,-35) {Compute power needed};
   \end{tikzpicture}
-  \vfill It's a trade-off \emo{handshake}\vspace{6mm}
+  \vfill It's a trade-off\vspace{6mm}
 \end{frame}
 
 \begin{frame}{TS forecasting:}{\color{pulito-violet}Naive Methods}
@@ -237,17 +259,17 @@
   \end{columns}
 \end{frame}
 
-% coloured underlines map each ARIMA term to its order parameter
+% term colours match the order parameters p, d, q
 \begin{frame}[c]
-  \begin{graybox}[width=.9\linewidth, height=78mm]\footnotesize
+  \begin{graybox}[width=\linewidth, height=82mm]\small  % fills the whole frame
     \emo{microscope} \textbf{ARIMA}\par\medskip
     {\color{pulito-violet}$p$} = order of the autoregressive part (to use past steps)\\
     {\color{pulito-orange}$d$} = degree of first differencing involved (to remove trends)\\
     {\color{pulito-green}$q$} = order of the moving average part (models errors)\\
     $B$ = lag operator, $B y_t = y_{t-1}$\par\bigskip
-    \normalsize$\color{pulito-violet}\underline{\color{pulito-ink}(1-\phi_1 B-\cdots-\phi_p B^p)}\;
-      \color{pulito-orange}\underline{\color{pulito-ink}(1-B)^d y_t}\;\color{pulito-ink}=\;
-      \color{pulito-green}\underline{\color{pulito-ink}c + (1+\theta_1 B+\cdots+\theta_q B^q)\,\varepsilon_t}$\par\bigskip\footnotesize
+    \large${\color{pulito-violet}(1-\phi_1 B-\cdots-\phi_p B^p)}\;
+      {\color{pulito-orange}(1-B)^d}\, y_t\;=\;
+      c + {\color{pulito-green}(1+\theta_1 B+\cdots+\theta_q B^q)}\,\varepsilon_t$\par\bigskip\small
     \textit{We will not enter in the math rabbit hole \emo{rabbit face}}\\
     \textit{But for those interested: \href{https://otexts.com/fpp3/arima.html}{\underline{FPP book -- Chap.~9}}}
   \end{graybox}
@@ -278,6 +300,28 @@
     \item RNN/LSTM
     \item Transformers
   \end{itemize}
+\end{frame}
+
+% foundation models: intuition only, no DL internals
+\begin{frame}[c]
+  \begin{columns}[c]
+    \column{.5\textwidth}
+      \coltitle{TS forecasting:}{\color{pulito-yellow}Foundation Models}
+      Same idea as LLMs, but for time series:
+      \begin{itemize}
+        \item One big model pre-trained on\\\textbf{lots of different} time series
+        \item Forecasts \textbf{new} series without training (\emph{zero-shot})
+        \item Can be fine-tuned on your data
+      \end{itemize}
+      \vspace{4mm}{\small Examples: Chronos, TimesFM, Moirai, TinyTimeMixer}
+    \column{.45\textwidth}
+      \begin{graybox}[height=80mm]\footnotesize
+        \textbf{Pros \& cons}\par\bigskip
+        $+$ no training, good out-of-the-box\par\medskip
+        $-$ heavy for embedded IoT devices\par\medskip
+        $-$ not always better than a tuned simple model
+      \end{graybox}
+  \end{columns}
 \end{frame}
 
 % ===== Part 2: anomaly detection =====
@@ -452,22 +496,28 @@ mean_absolute_percentage_error(y_test, y_pred)        # 0.132
 % ===== Closing =====
 \begin{frame}{Do you want more \emo{beer mug} analysis?}
   \textit{Not only beer production datasets ofc\dots}\par\medskip
-  Active research topics in the scientific community:
+  Active research topics in our research group or the scientific community:
   \begin{itemize}
     \item Time Series foundation models
-    \item Federated Learning
     \item Tiny ML
+    \item AIoT and embodied AI
+    \item Anomaly detection and predictive maintenance
+    \item Multimodal time series
+    \item Human-robot interaction
   \end{itemize}
-  \cornerlogo[18mm]{logo-aimagelab}
+  \cornerlogo[18mm]{logo_aimagelab_w_unimore}
 \end{frame}
 
 \begin{frame}[plain]
   \vspace*{22mm}\hspace*{5mm}{\fontsize{28}{33}\selectfont\xlight Thank you for\\[1mm]\hspace*{5mm}your attention!\par}
   \vfill\hspace*{5mm}\begin{minipage}[b]{.5\linewidth}
-    \textbf{Feel free to reach me!} \emo{waving hand}\\\footnotesize\textit{giacomo.salici@unimore.it}
-  \end{minipage}\hfill\includegraphics[height=12mm]{logo-unimore}\hspace*{7mm}\par\vspace*{3mm}
-  % Twemoji licence (CC BY 4.0) requires attribution
-  \hspace*{5mm}{\tiny\color{pulito-code}Emoji: Twemoji by Twitter, Inc and other contributors, CC BY 4.0.}\par\vspace*{2mm}
+    \textbf{Feel free to reach me!} \emo{waving hand}\\
+    \footnotesize\textit{giacomo.salici@unimore.it}\\
+    \footnotesize\textit{AI Center, first floor}\\
+
+
+  \end{minipage}\par\vspace*{3mm}
+  \cornerlogo[18mm]{logo_aimagelab_w_unimore}
 \end{frame}
 
 \end{document}
