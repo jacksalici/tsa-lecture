@@ -1,7 +1,7 @@
 """
 Build `it_fuel_weekly.csv`: weekly Italian pump prices (taxes included) from the EU Weekly Oil Bulletin.
 
-Run once to refresh the snapshot: `uv run --no-project python data/build_it_fuel.py`.
+Run once to refresh the snapshot: `uv run --no-project python examples/fuel_prices/data/build_it_fuel.py`.
 The notebooks read the committed CSV, so they never depend on this URL staying alive.
 """
 

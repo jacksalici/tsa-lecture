@@ -30,12 +30,12 @@ The [`handbook.ipynb`](/handbook.ipynb) notebook contains several example of tim
 - Dataset Decomposition
 - Forecasting Methods
 - Anomaly Detection Methods
-- Case Study: Italian Fuel Prices (seasonality, anomalies in recent years, random-walk baseline)
 
 👉 [*Open the notebook on **Colab***.](https://colab.research.google.com/github/jacksalici/tsa-lectures/blob/main/handbook.ipynb)
 
 ## More Advanced Examples
 
+- [`examples/fuel_prices/fuel_prices.ipynb`](/examples/fuel_prices/fuel_prices.ipynb): Case study on 22 years of weekly Italian fuel prices: seasonality tests, anomalies in recent years and the random-walk baseline. 👉 [*Open on **Colab***](https://colab.research.google.com/github/jacksalici/tsa-lectures/blob/main/examples/fuel_prices/fuel_prices.ipynb).
 - [`examples/forecast_gridsearch.py`](/examples/forecast_gridsearch.py): Example of performing grid-search hyperparameter tuning for forecasting models using the `sktime` library. More about hyperparameter tuning can be found in the [official documentation](https://www.sktime.net/en/stable/api_reference/auto_generated/sktime.forecasting.model_selection.ForecastingGridSearchCV.html).
 - [`examples/anomaly_score.py`](/examples/anomaly_score.py): Example of computing anomaly scores using the error between actual and forecasted values from a forecasting model. More about anomaly detection can be found in the [official documentation](https://www.sktime.net/en/stable/api_reference/detection.html).
 - [`examples/forecast_multivariate_synthetic.py`](/examples/forecast_multivariate_synthetic.py): Multivariate time series forecasting example using a synthetic dataset with historical backtesting.
@@ -43,10 +43,10 @@ The [`handbook.ipynb`](/handbook.ipynb) notebook contains several example of tim
 
 ## Datasets
 
-- [`data/it_fuel_weekly.csv`](/data/it_fuel_weekly.csv): weekly Italian pump prices, taxes included, in EUR/L (January 2005 – December 2026, 1145 weeks), from the [EU Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en).
+- [`examples/fuel_prices/data/it_fuel_weekly.csv`](/examples/fuel_prices/data/it_fuel_weekly.csv): weekly Italian pump prices, taxes included, in EUR/L (January 2005 – December 2026, 1145 weeks), from the [EU Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en).
   - `petrol` (Euro-super 95), `diesel`: price at the pump.
   - `interpolated`: `True` for the 50 holiday weeks with no bulletin, filled by linear interpolation in time.
-  - Rebuild the snapshot with `uv run --no-project python data/build_it_fuel.py`.
+  - Rebuild the snapshot with `uv run --no-project python examples/fuel_prices/data/build_it_fuel.py`.
 
 ## Slides
 
