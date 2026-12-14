@@ -1,5 +1,4 @@
-# LaTeX build output (the PDF is built from source, not versioned)
-*.pdf
+# LaTeX build output (the PDF is versioned)
 *.aux
 *.log
 *.nav

@@ -33,6 +33,13 @@ The [`handbook.ipynb`](/handbook.ipynb) notebook contains several example of tim
 
 👉 [*Open the notebook on **Colab***.](https://colab.research.google.com/github/jacksalici/tsa-lectures/blob/main/handbook.ipynb)
 
+
+## Slides
+
+The slides for the course of "Internet of Things" are available as PDF in [`slides/tsa4iot.pdf`](/slides/tsa4iot.pdf). The coding part of the slides is based on [`sktime`](https://www.sktime.net).
+
+The Beamer source and the build instructions are in [`slides/`](/slides/README.md).
+
 ## More Advanced Examples
 
 - [`examples/fuel_prices/fuel_prices.ipynb`](/examples/fuel_prices/fuel_prices.ipynb): Case study on 22 years of weekly Italian fuel prices: seasonality tests, anomalies in recent years and the random-walk baseline. 👉 [*Open on **Colab***](https://colab.research.google.com/github/jacksalici/tsa-lectures/blob/main/examples/fuel_prices/fuel_prices.ipynb).
@@ -48,18 +55,6 @@ The [`handbook.ipynb`](/handbook.ipynb) notebook contains several example of tim
   - `interpolated`: `True` for the 50 holiday weeks with no bulletin, filled by linear interpolation in time.
   - Rebuild the snapshot with `uv run --no-project python examples/fuel_prices/data/build_it_fuel.py`.
 
-## Slides
-
-The slides for the course of "Internet of Things" are in the `slides/` folder as Beamer source ([`slides/tsa4iot.tex`](/slides/tsa4iot.tex)), using the [Pulito](https://github.com/jacksalici/PulitoBeamerTheme) Beamer theme, pinned as a git submodule in `slides/pulito`. The coding part of the slides is based on [`sktime`](https://www.sktime.net).
-
-Clone with the submodule (or run `git submodule update --init` in an existing clone), then build the PDF with LuaLaTeX (needs the `beamer`, `tcolorbox`, `inter`, `inconsolata` and `twemojis` packages):
-
-```bash
-git clone --recurse-submodules https://github.com/jacksalici/tsa-lectures.git
-cd tsa-lectures/slides && latexmk tsa4iot.tex
-```
-
-Update the theme with `git submodule update --remote slides/pulito`.
 
 ## Miscellaneous 
 
